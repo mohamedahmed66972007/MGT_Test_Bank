@@ -119,11 +119,11 @@ const S=Object.assign({sq:true,so:true,now:true,auto:false,time:false,missed:fal
 let R=null,clock;
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const T=$('#test');
-function setup(){clearInterval(clock);R=null;if(!miss.size)S.missed=false;
-T.innerHTML=`<div class="set">${[['sq','ترتيب أسئلة عشوائي'],['so','ترتيب اختيارات عشوائي'],['now','اعرف الإجابة فورًا'],['auto','انقل للسؤال اللي بعده لوحده'],['tr','الدوس على كلمة في الاختيارات يترجمها (بدل ما يختارها)'],['time','تايمر لكل سؤال'],['missed',`أغلاطي بس (${miss.size})`]].map(([k,t])=>`<label class="sw">${t}<input type="checkbox" data-k="${k}" ${S[k]?'checked':''} ${k=='missed'&&!miss.size?'disabled':''}></label>`).join('')}
+function setup(){clearInterval(clock);R=null;if(!miss.size)S.missed=false;if(!done.size)S.saved=false;
+T.innerHTML=`<div class="set">${[['sq','ترتيب أسئلة عشوائي'],['so','ترتيب اختيارات عشوائي'],['now','اعرف الإجابة فورًا'],['auto','انقل للسؤال اللي بعده لوحده'],['tr','الدوس على كلمة في الاختيارات يترجمها (بدل ما يختارها)'],['time','تايمر لكل سؤال'],['saved',`اللي حفظته بس (${done.size})`],['missed',`أغلاطي بس (${miss.size})`]].map(([k,t])=>`<label class="sw">${t}<input type="checkbox" data-k="${k}" ${S[k]?'checked':''} ${(k=='missed'&&!miss.size)||(k=='saved'&&!done.size)?'disabled':''}></label>`).join('')}
 <p style="margin-top:16px">وقت كل سؤال (لو التايمر شغال)</p><div class="row"><input class="tm" type="number" min="1" inputmode="numeric" aria-label="وقت كل سؤال" data-tv value="${S.tv||30}"><select class="tm" data-tu aria-label="الوحدة"><option value="1">ثانية</option><option value="60" ${S.tu==60?'selected':''}>دقيقة</option></select></div><p>عدد الأسئلة</p><div class="row">${[10,20,50,100].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${S.count==c}">${c==100?'الكل':c}</button>`).join('')}</div>
 <button class="go" data-go>ابدأ الاختبار</button></div>`}
-function start(ids){if(!ids){ids=[...Q.keys()].filter(n=>!S.missed||miss.has(n));if(S.sq)mix(ids);ids=ids.slice(0,S.count)}
+function start(ids){if(!ids){ids=[...Q.keys()].filter(n=>(!S.missed||miss.has(n))&&(!S.saved||done.has(n)));if(!ids.length){T.querySelector('[data-go]').textContent='مفيش أغلاط في اللي حفظته، الغي اختيار منهم';return}if(S.sq)mix(ids);ids=ids.slice(0,S.count)}
 R={i:0,list:ids.map(n=>({n,ord:S.so?mix([0,1,2,3]):[0,1,2,3],p:null,left:dur()}))};clearInterval(clock);
 if(S.time)clock=setInterval(()=>{const x=R.list[R.i];if(R.over||T.hidden||x.left<=0||(S.now&&x.p!=null))return;x.left--;$('#t').textContent=fmt();if(!x.left)next()},1000);show()}
 const dur=()=>Math.max(1,Math.round(S.tv||30))*(S.tu||1);
